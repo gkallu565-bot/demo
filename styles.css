@@ -1,0 +1,133 @@
+/* Khirki Wala Custom Stylesheet */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes bounceSubtle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes scaleUp {
+  0% { transform: scale(0.95); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-bounce-subtle {
+  animation: bounceSubtle 3s ease-in-out infinite;
+}
+
+.animate-scale-up {
+  animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Hide scrollbars for clean filter bar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom Scrollbar for Cart Drawer */
+#cartItemsContainer::-webkit-scrollbar {
+  width: 5px;
+}
+#cartItemsContainer::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+#cartItemsContainer::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+#cartItemsContainer::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Filter buttons */
+.filter-btn.active-filter {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+}
+
+/* Order mode toggle */
+.order-mode-btn.active-mode {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.2);
+}
+
+/* Cart Drawer Transitions */
+#cartDrawer {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(100%);
+}
+
+#cartDrawer.drawer-open {
+  transform: translateX(0) !important;
+}
+
+#cartDrawerBackdrop {
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+#cartDrawerBackdrop.backdrop-open {
+  display: block !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Custom Food Card hover glow */
+.food-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.food-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 24px 40px -12px rgba(220, 38, 38, 0.25), 0 8px 12px -4px rgba(0, 0, 0, 0.08);
+}
+
+/* 3D perspective + scroll reveal */
+.perspective-stage {
+  perspective: 1200px;
+}
+
+.card-3d {
+  transform: scale(var(--scroll-scale, 1));
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
+  will-change: transform;
+}
+
+.card-3d:hover {
+  transform: scale(calc(var(--scroll-scale, 1) * 1.05)) rotateY(6deg) rotateX(4deg) translateZ(20px);
+  box-shadow: 0 30px 50px -15px rgba(220, 38, 38, 0.35);
+}
+
+.reveal-3d {
+  opacity: 0;
+  transform: translateY(60px) scale(0.88) rotateX(12deg);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.reveal-3d.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1) rotateX(0deg);
+}
+
+.hero-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.2s ease-out;
+  will-change: transform;
+}
+
