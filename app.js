@@ -538,3 +538,154 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, { passive: true });
 });
+
+// --- Khirki Wala Hero Video & Story Slider Controller ---
+const heroVideo = document.getElementById('khirkiHeroVideo');
+const videoChapterBadge = document.getElementById('videoChapterBadge');
+const videoChapterText = document.getElementById('videoChapterText');
+const videoProgressBar = document.getElementById('videoProgressBar');
+const videoPlayPauseBtn = document.getElementById('videoPlayPauseBtn');
+const videoMuteBtn = document.getElementById('videoMuteBtn');
+const videoReplayBtn = document.getElementById('videoReplayBtn');
+const prevSlideBtn = document.getElementById('prevSlideBtn');
+const nextSlideBtn = document.getElementById('nextSlideBtn');
+const sceneTabs = document.querySelectorAll('.scene-tab');
+
+const storyChapters = [
+  { time: 0.0, end: 3.8, title: '🪟 1. Khirki Khule & Welcome', short: 'Khirki' },
+  { time: 3.8, end: 7.0, title: '📋 2. Signature Menu Rates', short: 'Menu' },
+  { time: 7.0, end: 11.0, title: '🍲 3. Garam Bhature & Dhuan', short: 'Bhature' },
+  { time: 11.0, end: 15.0, title: '😋 4. Swadist Bite & Savoring', short: 'Bite' }
+];
+
+let currentChapterIndex = 0;
+
+function setupHeroVideoSlider() {
+  if (!heroVideo) return;
+
+  // Global seek function for story slider bar
+  window.seekHeroVideo = (timeInSeconds) => {
+    heroVideo.currentTime = timeInSeconds;
+    if (heroVideo.paused) {
+      heroVideo.play().catch(() => {});
+    }
+    updateChapterUI(timeInSeconds);
+  };
+
+  // Play / Pause Toggle
+  if (videoPlayPauseBtn) {
+    videoPlayPauseBtn.addEventListener('click', () => {
+      if (heroVideo.paused) {
+        heroVideo.play();
+        videoPlayPauseBtn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>';
+      } else {
+        heroVideo.pause();
+        videoPlayPauseBtn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>';
+      }
+      if (window.lucide) lucide.createIcons();
+    });
+  }
+
+  // Mute / Unmute Toggle
+  if (videoMuteBtn) {
+    videoMuteBtn.addEventListener('click', () => {
+      heroVideo.muted = !heroVideo.muted;
+      videoMuteBtn.innerHTML = heroVideo.muted
+        ? '<i data-lucide="volume-x" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>'
+        : '<i data-lucide="volume-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>';
+      if (window.lucide) lucide.createIcons();
+    });
+  }
+
+  // Restart / Replay
+  if (videoReplayBtn) {
+    videoReplayBtn.addEventListener('click', () => {
+      window.seekHeroVideo(0);
+    });
+  }
+
+  // Scene tabs click
+  sceneTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => {
+      const targetTime = parseFloat(tab.dataset.time) || 0;
+      window.seekHeroVideo(targetTime);
+    });
+  });
+
+  // Previous Slide Button
+  if (prevSlideBtn) {
+    prevSlideBtn.addEventListener('click', () => {
+      let nextIndex = (currentChapterIndex - 1 + storyChapters.length) % storyChapters.length;
+      window.seekHeroVideo(storyChapters[nextIndex].time);
+    });
+  }
+
+  // Next Slide Button
+  if (nextSlideBtn) {
+    nextSlideBtn.addEventListener('click', () => {
+      let nextIndex = (currentChapterIndex + 1) % storyChapters.length;
+      window.seekHeroVideo(storyChapters[nextIndex].time);
+    });
+  }
+
+  // Video timeupdate event
+  heroVideo.addEventListener('timeupdate', () => {
+    const curTime = heroVideo.currentTime || 0;
+    const duration = heroVideo.duration || 15.0;
+
+    // Update progress bar
+    if (videoProgressBar) {
+      const pct = Math.min(100, Math.max(0, (curTime / duration) * 100));
+      videoProgressBar.style.width = `${pct}%`;
+    }
+
+    updateChapterUI(curTime);
+  });
+
+  // Click on video to toggle play/pause
+  heroVideo.addEventListener('click', () => {
+    if (videoPlayPauseBtn) videoPlayPauseBtn.click();
+  });
+}
+
+function updateChapterUI(curTime) {
+  let idx = 0;
+  for (let i = 0; i < storyChapters.length; i++) {
+    if (curTime >= storyChapters[i].time && curTime < storyChapters[i].end) {
+      idx = i;
+      break;
+    }
+  }
+
+  if (idx !== currentChapterIndex) {
+    currentChapterIndex = idx;
+    const ch = storyChapters[idx];
+
+    if (videoChapterText) {
+      videoChapterText.textContent = ch.title;
+    }
+
+    // Update scene tabs styling
+    sceneTabs.forEach((tab, i) => {
+      if (i === idx) {
+        tab.className = 'scene-tab active-scene-tab px-1.5 py-1 sm:py-1.5 rounded-lg text-[9px] sm:text-[11px] font-bold text-center transition-all truncate border border-amber-400/80 bg-amber-500/30 text-amber-300 shadow-xs';
+      } else {
+        tab.className = 'scene-tab px-1.5 py-1 sm:py-1.5 rounded-lg text-[9px] sm:text-[11px] font-bold text-center transition-all truncate border border-white/10 bg-black/50 text-stone-300 hover:bg-white/10';
+      }
+    });
+
+    // Update Story Slider Bar highlight
+    document.querySelectorAll('.story-step-btn').forEach((btn, i) => {
+      if (i === idx) {
+        btn.classList.add('bg-amber-500/25', 'text-amber-300', 'border-amber-400/60');
+      } else {
+        btn.classList.remove('bg-amber-500/25', 'text-amber-300', 'border-amber-400/60');
+      }
+    });
+  }
+}
+
+// Call on DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+  setupHeroVideoSlider();
+});
