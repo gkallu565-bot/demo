@@ -539,153 +539,98 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 });
 
-// --- Khirki Wala Hero Video & Story Slider Controller ---
-const heroVideo = document.getElementById('khirkiHeroVideo');
-const videoChapterBadge = document.getElementById('videoChapterBadge');
-const videoChapterText = document.getElementById('videoChapterText');
-const videoProgressBar = document.getElementById('videoProgressBar');
-const videoPlayPauseBtn = document.getElementById('videoPlayPauseBtn');
-const videoMuteBtn = document.getElementById('videoMuteBtn');
-const videoReplayBtn = document.getElementById('videoReplayBtn');
-const prevSlideBtn = document.getElementById('prevSlideBtn');
-const nextSlideBtn = document.getElementById('nextSlideBtn');
-const sceneTabs = document.querySelectorAll('.scene-tab');
+// --- Khirki Wala Fullscreen Welcome Intro Controller ---
+const introOverlay = document.getElementById('khirkiIntroOverlay');
+const introVideo = document.getElementById('khirkiIntroVideo');
+const introMuteBtn = document.getElementById('introMuteBtn');
+const introMuteText = document.getElementById('introMuteText');
+const skipIntroBtn = document.getElementById('skipIntroBtn');
+const enterDirectBtn = document.getElementById('enterDirectBtn');
+const introProgressBar = document.getElementById('introProgressBar');
 
-const storyChapters = [
-  { time: 0.0, end: 3.8, title: '🪟 1. Khirki Khule & Welcome', short: 'Khirki' },
-  { time: 3.8, end: 7.0, title: '📋 2. Signature Menu Rates', short: 'Menu' },
-  { time: 7.0, end: 11.0, title: '🍲 3. Garam Bhature & Dhuan', short: 'Bhature' },
-  { time: 11.0, end: 15.0, title: '😋 4. Swadist Bite & Savoring', short: 'Bite' }
-];
+function closeIntroOverlay() {
+  if (!introOverlay) return;
+  if (introVideo) {
+    try { introVideo.pause(); } catch(e) {}
+  }
+  introOverlay.style.opacity = '0';
+  introOverlay.style.transform = 'scale(1.04)';
+  introOverlay.style.pointerEvents = 'none';
+  setTimeout(() => {
+    introOverlay.style.display = 'none';
+  }, 700);
+}
 
-let currentChapterIndex = 0;
+function replayIntro() {
+  if (!introOverlay || !introVideo) return;
+  introOverlay.style.display = 'flex';
+  void introOverlay.offsetWidth; // force reflow
+  introOverlay.style.opacity = '1';
+  introOverlay.style.transform = 'scale(1)';
+  introOverlay.style.pointerEvents = 'auto';
+  introVideo.currentTime = 0;
+  introVideo.play().catch(() => {});
+}
 
-function setupHeroVideoSlider() {
-  if (!heroVideo) return;
+window.replayIntro = replayIntro;
+window.closeIntroOverlay = closeIntroOverlay;
 
-  // Global seek function for story slider bar
-  window.seekHeroVideo = (timeInSeconds) => {
-    heroVideo.currentTime = timeInSeconds;
-    if (heroVideo.paused) {
-      heroVideo.play().catch(() => {});
-    }
-    updateChapterUI(timeInSeconds);
-  };
+function setupIntroExperience() {
+  if (!introOverlay || !introVideo) return;
 
-  // Play / Pause Toggle
-  if (videoPlayPauseBtn) {
-    videoPlayPauseBtn.addEventListener('click', () => {
-      if (heroVideo.paused) {
-        heroVideo.play();
-        videoPlayPauseBtn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>';
-      } else {
-        heroVideo.pause();
-        videoPlayPauseBtn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>';
-      }
-      if (window.lucide) lucide.createIcons();
-    });
+  // Support direct entrance via query param (e.g. ?skip_intro=1)
+  if (window.location.search.includes('skip_intro=1')) {
+    introOverlay.style.display = 'none';
+    return;
   }
 
-  // Mute / Unmute Toggle
-  if (videoMuteBtn) {
-    videoMuteBtn.addEventListener('click', () => {
-      heroVideo.muted = !heroVideo.muted;
-      videoMuteBtn.innerHTML = heroVideo.muted
-        ? '<i data-lucide="volume-x" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>'
-        : '<i data-lucide="volume-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>';
-      if (window.lucide) lucide.createIcons();
-    });
-  }
-
-  // Restart / Replay
-  if (videoReplayBtn) {
-    videoReplayBtn.addEventListener('click', () => {
-      window.seekHeroVideo(0);
-    });
-  }
-
-  // Scene tabs click
-  sceneTabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => {
-      const targetTime = parseFloat(tab.dataset.time) || 0;
-      window.seekHeroVideo(targetTime);
-    });
-  });
-
-  // Previous Slide Button
-  if (prevSlideBtn) {
-    prevSlideBtn.addEventListener('click', () => {
-      let nextIndex = (currentChapterIndex - 1 + storyChapters.length) % storyChapters.length;
-      window.seekHeroVideo(storyChapters[nextIndex].time);
-    });
-  }
-
-  // Next Slide Button
-  if (nextSlideBtn) {
-    nextSlideBtn.addEventListener('click', () => {
-      let nextIndex = (currentChapterIndex + 1) % storyChapters.length;
-      window.seekHeroVideo(storyChapters[nextIndex].time);
-    });
-  }
-
-  // Video timeupdate event
-  heroVideo.addEventListener('timeupdate', () => {
-    const curTime = heroVideo.currentTime || 0;
-    const duration = heroVideo.duration || 15.0;
-
-    // Update progress bar
-    if (videoProgressBar) {
+  // Video progress bar
+  introVideo.addEventListener('timeupdate', () => {
+    const curTime = introVideo.currentTime || 0;
+    const duration = introVideo.duration || 11.5;
+    if (introProgressBar) {
       const pct = Math.min(100, Math.max(0, (curTime / duration) * 100));
-      videoProgressBar.style.width = `${pct}%`;
+      introProgressBar.style.width = `${pct}%`;
     }
-
-    updateChapterUI(curTime);
   });
 
-  // Click on video to toggle play/pause
-  heroVideo.addEventListener('click', () => {
-    if (videoPlayPauseBtn) videoPlayPauseBtn.click();
+  // Automatically close overlay when video finishes!
+  introVideo.addEventListener('ended', () => {
+    closeIntroOverlay();
   });
-}
 
-function updateChapterUI(curTime) {
-  let idx = 0;
-  for (let i = 0; i < storyChapters.length; i++) {
-    if (curTime >= storyChapters[i].time && curTime < storyChapters[i].end) {
-      idx = i;
-      break;
-    }
+  // Skip button
+  if (skipIntroBtn) {
+    skipIntroBtn.addEventListener('click', closeIntroOverlay);
   }
 
-  if (idx !== currentChapterIndex) {
-    currentChapterIndex = idx;
-    const ch = storyChapters[idx];
+  // Enter Direct button
+  if (enterDirectBtn) {
+    enterDirectBtn.addEventListener('click', closeIntroOverlay);
+  }
 
-    if (videoChapterText) {
-      videoChapterText.textContent = ch.title;
-    }
-
-    // Update scene tabs styling
-    sceneTabs.forEach((tab, i) => {
-      if (i === idx) {
-        tab.className = 'scene-tab active-scene-tab px-1.5 py-1 sm:py-1.5 rounded-lg text-[9px] sm:text-[11px] font-bold text-center transition-all truncate border border-amber-400/80 bg-amber-500/30 text-amber-300 shadow-xs';
-      } else {
-        tab.className = 'scene-tab px-1.5 py-1 sm:py-1.5 rounded-lg text-[9px] sm:text-[11px] font-bold text-center transition-all truncate border border-white/10 bg-black/50 text-stone-300 hover:bg-white/10';
+  // Sound Mute / Unmute Toggle
+  if (introMuteBtn) {
+    introMuteBtn.addEventListener('click', () => {
+      introVideo.muted = !introVideo.muted;
+      if (introMuteText) {
+        introMuteText.textContent = introVideo.muted ? 'Unmute' : 'Mute';
       }
-    });
-
-    // Update Story Slider Bar highlight
-    document.querySelectorAll('.story-step-btn').forEach((btn, i) => {
-      if (i === idx) {
-        btn.classList.add('bg-amber-500/25', 'text-amber-300', 'border-amber-400/60');
-      } else {
-        btn.classList.remove('bg-amber-500/25', 'text-amber-300', 'border-amber-400/60');
+      const icon = introMuteBtn.querySelector('i');
+      if (icon) {
+        icon.setAttribute('data-lucide', introVideo.muted ? 'volume-x' : 'volume-2');
+        if (window.lucide) lucide.createIcons();
       }
     });
   }
+
+  // Attempt auto-play
+  introVideo.play().catch(() => {
+    introVideo.muted = true;
+    introVideo.play().catch(() => {});
+  });
 }
 
-// Call on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
-  setupHeroVideoSlider();
+  setupIntroExperience();
 });

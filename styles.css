@@ -131,26 +131,11 @@
   will-change: transform;
 }
 
-/* Video Story Slider Highlights */
-.scene-tab {
-  cursor: pointer;
-  user-select: none;
+/* Fullscreen Welcome Intro Overlay */
+#khirkiIntroOverlay {
+  backdrop-filter: blur(8px);
+  will-change: opacity, transform;
 }
 
-.scene-tab.active-scene-tab {
-  background: rgba(245, 158, 11, 0.35) !important;
-  border-color: #fbbf24 !important;
-  color: #fef3c7 !important;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
-}
-
-.story-step-btn {
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.story-step-btn:hover {
-  transform: translateY(-1px);
-}
 
 
