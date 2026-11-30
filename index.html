@@ -56,9 +56,16 @@
 </head>
 <body class="bg-[#0B0B0E] text-[#F5F5F7] font-sans antialiased selection:bg-[#FF6B00] selection:text-white min-w-[320px]">
   <script>
-    if (window.location.search.includes('skip_intro=1')) {
-      document.documentElement.classList.add('no-intro');
-    }
+    try {
+      if (window.location.search.includes('reset_intro=1')) {
+        localStorage.removeItem('khirki_intro_watched');
+      }
+      var hasSeenIntro = localStorage.getItem('khirki_intro_watched') === 'true';
+      var forceSkip = window.location.search.includes('skip_intro=1');
+      if (hasSeenIntro || forceSkip) {
+        document.documentElement.classList.add('no-intro');
+      }
+    } catch(e) {}
   </script>
   <style>
     html.no-intro #khirkiIntroOverlay { display: none !important; }
@@ -183,12 +190,6 @@
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-        <!-- Replay Intro Button -->
-        <button id="replayIntroBtn" onclick="replayIntro()" title="Khirki Opening Video Phir Se Dekhein" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold text-[#FFB800] bg-[#181820] hover:bg-[#FFB800]/20 rounded-xl transition-all border border-[#FFB800]/35 shadow-xs hover:scale-105 active:scale-95">
-          <i data-lucide="play" class="w-3.5 h-3.5 text-[#FFB800]"></i>
-          <span class="hidden sm:inline">Watch Intro</span>
-        </button>
-
         <!-- Call Button -->
         <a href="tel:9501441144" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#F5F5F7] hover:text-[#FF6B00] bg-[#141418] hover:bg-[#181820] rounded-xl transition-all border border-white/10 hover:border-[#FF6B00]/40">
           <i data-lucide="phone" class="w-3.5 h-3.5 text-[#FF6B00]"></i>
@@ -962,7 +963,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
   <script>
     lucide.createIcons();
   </script>

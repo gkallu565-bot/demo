@@ -602,6 +602,9 @@ const introProgressBar = document.getElementById('introProgressBar');
 
 function closeIntroOverlay() {
   if (!introOverlay) return;
+  try {
+    localStorage.setItem('khirki_intro_watched', 'true');
+  } catch (e) {}
   if (introVideo) {
     try { introVideo.pause(); } catch(e) {}
   }
@@ -630,11 +633,30 @@ window.closeIntroOverlay = closeIntroOverlay;
 function setupIntroExperience() {
   if (!introOverlay || !introVideo) return;
 
-  // Support direct entrance via query param (e.g. ?skip_intro=1)
-  if (window.location.search.includes('skip_intro=1')) {
+  // Support resetting intro for testing via ?reset_intro=1
+  if (window.location.search.includes('reset_intro=1')) {
+    try { localStorage.removeItem('khirki_intro_watched'); } catch (e) {}
+  }
+
+  // Check if user has already watched the intro on a previous visit or refreshed
+  let hasWatched = false;
+  try {
+    hasWatched = localStorage.getItem('khirki_intro_watched') === 'true';
+  } catch (e) {}
+
+  // If already watched or skip requested, hide immediately and do not play!
+  if (hasWatched || window.location.search.includes('skip_intro=1')) {
     introOverlay.style.display = 'none';
+    if (introVideo) {
+      try { introVideo.pause(); } catch(e) {}
+    }
     return;
   }
+
+  // Mark as watched right away so that any page refresh or reload will NEVER show it again
+  try {
+    localStorage.setItem('khirki_intro_watched', 'true');
+  } catch (e) {}
 
   // Video progress bar
   introVideo.addEventListener('timeupdate', () => {
