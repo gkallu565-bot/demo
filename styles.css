@@ -1,5 +1,26 @@
-/* Khirki Wala Custom Stylesheet */
+/* Khirki Wala - Luxury "Neo-Desi" Futuristic Dark Theme Stylesheet */
 
+:root {
+  --bg-main: #0B0B0E;
+  --bg-secondary: #141418;
+  --bg-elevated: #181820;
+  --bg-glass: rgba(255, 255, 255, 0.04);
+  --border-glass: rgba(255, 107, 0, 0.22);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent-tandoor: #FF6B00;
+  --accent-gold: #FFB800;
+  --text-primary: #F5F5F7;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* Animations */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-8px); }
@@ -15,6 +36,16 @@
   100% { transform: scale(1); opacity: 1; }
 }
 
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 15px rgba(255, 107, 0, 0.35); }
+  50% { box-shadow: 0 0 30px rgba(255, 107, 0, 0.65), 0 0 12px rgba(255, 184, 0, 0.4); }
+}
+
+@keyframes sheenSweep {
+  0% { transform: translateX(-100%) rotate(25deg); }
+  100% { transform: translateX(200%) rotate(25deg); }
+}
+
 .animate-float {
   animation: float 4s ease-in-out infinite;
 }
@@ -27,6 +58,10 @@
   animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.animate-glow {
+  animation: pulseGlow 3s infinite ease-in-out;
+}
+
 /* Hide scrollbars for clean filter bar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -36,39 +71,43 @@
   scrollbar-width: none;
 }
 
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0B0E;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272F;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FF6B00;
+}
+
 /* Custom Scrollbar for Cart Drawer */
 #cartItemsContainer::-webkit-scrollbar {
   width: 5px;
 }
 #cartItemsContainer::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #141418;
 }
 #cartItemsContainer::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #2A2A35;
   border-radius: 4px;
 }
 #cartItemsContainer::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Filter buttons */
-.filter-btn.active-filter {
-  background-color: #dc2626 !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
-}
-
-/* Order mode toggle */
-.order-mode-btn.active-mode {
-  background-color: #dc2626 !important;
-  color: #ffffff !important;
-  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.2);
+  background: #FF6B00;
 }
 
 /* Cart Drawer Transitions */
 #cartDrawer {
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   transform: translateX(100%);
+  background-color: #141418;
 }
 
 #cartDrawer.drawer-open {
@@ -86,14 +125,146 @@
   pointer-events: auto !important;
 }
 
-/* Custom Food Card hover glow */
+/* =========================================================
+   FEATURE 2: GLASSMORPHISM MENU CARDS
+   ========================================================= */
 .food-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  background: rgba(255, 255, 255, 0.038);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 107, 0, 0.22);
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 .food-card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 24px 40px -12px rgba(220, 38, 38, 0.25), 0 8px 12px -4px rgba(0, 0, 0, 0.08);
+  border-color: rgba(255, 107, 0, 0.55);
+  box-shadow: 0 20px 40px -12px rgba(255, 107, 0, 0.28), 
+              0 0 24px -4px rgba(255, 184, 0, 0.16),
+              inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Food Card Glare Sheen (cursor following) */
+.card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 25;
+  mix-blend-mode: overlay;
+}
+
+/* Food Card Image Enhancement */
+.food-card-img {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+}
+
+.food-card:hover .food-card-img {
+  transform: scale(1.08);
+  filter: saturate(1.15) brightness(1.04);
+}
+
+/* Mobile tap feedback */
+@media (max-width: 1024px) {
+  .food-card:active {
+    transform: scale(0.98) !important;
+    transition: transform 0.15s ease !important;
+  }
+}
+
+/* =========================================================
+   FEATURE 4: MOOD FILTER PILLS
+   ========================================================= */
+.mood-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  user-select: none;
+}
+
+.mood-pill:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 107, 0, 0.45);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(255, 107, 0, 0.2);
+}
+
+.mood-pill.active-mood {
+  background: linear-gradient(135deg, #FF6B00 0%, #FF8800 100%) !important;
+  border-color: #FFB800 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 20px rgba(255, 107, 0, 0.55), 
+              0 4px 12px rgba(255, 107, 0, 0.4),
+              inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  transform: translateY(-1px);
+}
+
+.mood-pill.active-mood::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 2px;
+  background: #FFB800;
+  border-radius: 9999px;
+  box-shadow: 0 0 8px #FFB800;
+}
+
+/* =========================================================
+   FUTURISTIC GLOW & ACCENTS
+   ========================================================= */
+.tandoor-glow-btn {
+  background: linear-gradient(135deg, #FF6B00 0%, #E65A00 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 24px -4px rgba(255, 107, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tandoor-glow-btn:hover {
+  background: linear-gradient(135deg, #FF7B1A 0%, #FF6B00 100%);
+  box-shadow: 0 12px 30px -4px rgba(255, 107, 0, 0.65), 0 0 16px rgba(255, 184, 0, 0.3);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.tandoor-glow-btn:active {
+  transform: scale(0.97);
+}
+
+.gold-glow-badge {
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.15) 0%, rgba(255, 107, 0, 0.15) 100%);
+  border: 1px solid rgba(255, 184, 0, 0.35);
+  color: #FFB800;
+  box-shadow: 0 0 14px rgba(255, 184, 0, 0.15);
+}
+
+/* Order Mode Switcher Active */
+.order-mode-btn.active-mode {
+  background: linear-gradient(135deg, #FF6B00 0%, #FF8800 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(255, 107, 0, 0.4);
 }
 
 /* 3D perspective + scroll reveal */
@@ -101,41 +272,24 @@
   perspective: 1200px;
 }
 
-.card-3d {
-  transform: scale(var(--scroll-scale, 1));
-  transform-style: preserve-3d;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
-  will-change: transform;
-}
-
-.card-3d:hover {
-  transform: scale(calc(var(--scroll-scale, 1) * 1.05)) rotateY(6deg) rotateX(4deg) translateZ(20px);
-  box-shadow: 0 30px 50px -15px rgba(220, 38, 38, 0.35);
-}
-
 .reveal-3d {
   opacity: 0;
-  transform: translateY(60px) scale(0.88) rotateX(12deg);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-  transform-style: preserve-3d;
+  transform: translateY(40px) scale(0.95);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-3d.visible {
   opacity: 1;
-  transform: translateY(0) scale(1) rotateX(0deg);
+  transform: translateY(0) scale(1);
 }
 
-.hero-3d {
-  transform-style: preserve-3d;
-  transition: transform 0.2s ease-out;
-  will-change: transform;
+/* Menu items dynamic transition */
+.menu-item-fade {
+  animation: scaleUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Fullscreen Welcome Intro Overlay */
 #khirkiIntroOverlay {
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
   will-change: opacity, transform;
 }
-
-
-

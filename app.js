@@ -1,11 +1,12 @@
-// Khirki Wala - Modern Restaurant Web Application Script
+// Khirki Wala - Modern Restaurant Web Application Script ("Neo-Desi" Luxury Edition)
 
-// Menu Items extracted directly from original outlet rate boards and photos
+// Menu Items extracted directly from original outlet rate boards and photos with Neo-Desi Mood Tags
 const menuItems = [
   {
     id: 'chole-bhature-2',
     name: 'Chole Bhature (2 Pieces Special)',
     category: 'bhature',
+    moods: ['heavy', 'teekha'],
     price: 100,
     tag: '👑 Bestseller',
     rating: '4.9',
@@ -17,6 +18,7 @@ const menuItems = [
     id: 'chole-bhature-1',
     name: 'Chole Bhature (1 Piece)',
     category: 'bhature',
+    moods: ['teekha'],
     price: 60,
     tag: '⚡ Quick Snack',
     rating: '4.8',
@@ -28,6 +30,7 @@ const menuItems = [
     id: 'chole-rice',
     name: 'Chole + Basmati Rice',
     category: 'rice',
+    moods: ['heavy'],
     price: 100,
     tag: '🍛 Comfort Meal',
     rating: '4.9',
@@ -39,6 +42,7 @@ const menuItems = [
     id: 'combo-rice-bhatura',
     name: 'Special Combo (Rice + 1 Bhatura)',
     category: 'combos',
+    moods: ['heavy', 'drinks-combos'],
     price: 150,
     tag: '🌟 Chef Signature',
     rating: '5.0',
@@ -50,6 +54,7 @@ const menuItems = [
     id: 'kulhad-lassi',
     name: 'Kulhad Wali Special Lassi',
     category: 'lassi',
+    moods: ['sweet', 'drinks-combos'],
     price: 70,
     tag: '🥛 Earthen Clay Cup',
     rating: '4.9',
@@ -61,6 +66,7 @@ const menuItems = [
     id: 'extra-bhatura',
     name: 'Extra Hot Bhatura (1 Pc)',
     category: 'bhature',
+    moods: ['teekha'],
     price: 40,
     tag: '🔥 Fresh From Kadhai',
     rating: '4.8',
@@ -72,6 +78,7 @@ const menuItems = [
     id: 'boondi-raita-salad',
     name: 'Chilled Boondi Raita & Salad',
     category: 'combos',
+    moods: ['drinks-combos'],
     price: 40,
     tag: '🥗 Cool Sides',
     rating: '4.7',
@@ -83,6 +90,7 @@ const menuItems = [
     id: 'chilled-beverage',
     name: 'Chilled Cold Drinks & Water',
     category: 'lassi',
+    moods: ['drinks-combos'],
     price: 40,
     tag: '🧊 Refrigerator',
     rating: '4.7',
@@ -95,6 +103,7 @@ const menuItems = [
 // App State
 let cart = [];
 let currentCategory = 'all';
+let currentMood = 'all';
 let searchQuery = '';
 let currentOrderMode = 'dine-in';
 
@@ -104,7 +113,6 @@ const foodSearchInput = document.getElementById('foodSearchInput');
 const clearSearchBtn = document.getElementById('clearSearchBtn');
 const resultsCountText = document.getElementById('resultsCountText');
 const noResultsState = document.getElementById('noResultsState');
-const filterBtns = document.querySelectorAll('.filter-btn');
 
 const cartToggleBtn = document.getElementById('cartToggleBtn');
 const cartDrawer = document.getElementById('cartDrawer');
@@ -139,25 +147,24 @@ function setupEventListeners() {
     });
   }
 
-  // Clear Search
+  // Clear Search Button
   if (clearSearchBtn) {
     clearSearchBtn.addEventListener('click', () => {
-      foodSearchInput.value = '';
+      if (foodSearchInput) foodSearchInput.value = '';
       searchQuery = '';
       clearSearchBtn.classList.add('hidden');
       renderFoodMenu();
+      if (foodSearchInput) foodSearchInput.focus();
     });
   }
 
-  // Category Filter Buttons
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active-filter', 'bg-red-500', 'text-white'));
-      filterBtns.forEach(b => b.classList.add('bg-stone-100', 'text-stone-600'));
-      btn.classList.add('active-filter');
-      btn.classList.remove('bg-stone-100', 'text-stone-600');
-      
-      currentCategory = btn.dataset.category;
+  // Interactive Mood Filter Bar Listeners
+  const moodPills = document.querySelectorAll('.mood-pill');
+  moodPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      moodPills.forEach(p => p.classList.remove('active-mood'));
+      pill.classList.add('active-mood');
+      currentMood = pill.dataset.mood || 'all';
       renderFoodMenu();
     });
   });
@@ -173,16 +180,14 @@ function setupEventListeners() {
       mobileMenu.classList.toggle('hidden');
     });
 
-    // Close mobile menu when any nav link is clicked
-    const mobileLinks = mobileMenu.querySelectorAll('a');
-    mobileLinks.forEach(link => {
+    mobileMenu.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
         mobileMenu.classList.add('hidden');
       });
     });
   }
 
-  // Order mode toggle buttons
+  // Order mode toggle in cart drawer
   orderModeBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       orderModeBtns.forEach(b => b.classList.remove('active-mode'));
@@ -192,18 +197,19 @@ function setupEventListeners() {
   });
 }
 
-// Render Food Cards
+// Render Food Cards with Glassmorphism & 3D Tilt Glare
 function renderFoodMenu() {
   if (!foodGrid) return;
 
   const filteredItems = menuItems.filter(item => {
+    const matchesMood = currentMood === 'all' || (item.moods && item.moods.includes(currentMood));
     const matchesCategory = currentCategory === 'all' || item.category === currentCategory;
     const matchesSearch = !searchQuery || 
       item.name.toLowerCase().includes(searchQuery) ||
       item.description.toLowerCase().includes(searchQuery) ||
       item.price.toString().includes(searchQuery);
 
-    return matchesCategory && matchesSearch;
+    return matchesMood && matchesCategory && matchesSearch;
   });
 
   // Update Status count
@@ -224,31 +230,34 @@ function renderFoodMenu() {
     const inCartQty = cartItem ? cartItem.qty : 0;
 
     return `
-      <div class="food-card reveal-3d card-3d bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs flex flex-col justify-between group">
+      <div class="food-card menu-item-fade flex flex-col justify-between group" data-id="${item.id}" data-mood="${(item.moods || []).join(' ')}">
+        <!-- Interactive Glare Layer for 3D Cursor Tilt Sheen -->
+        <div class="card-glare"></div>
+
         <div>
           <!-- Dish Image Container -->
-          <div class="relative h-48 overflow-hidden bg-stone-100">
+          <div class="relative h-48 overflow-hidden bg-[#141418]">
             <img 
               src="${item.image}" 
               alt="${item.name}" 
-              class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+              class="food-card-img w-full h-full object-cover"
               loading="lazy"
             >
             <!-- Veg Badge -->
-            <div class="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg flex items-center gap-1.5 shadow-xs">
-              <span class="w-3 h-3 border-2 border-emerald-600 p-[1px] flex items-center justify-center rounded-sm">
-                <span class="w-1.5 h-1.5 bg-emerald-600 rounded-full"></span>
+            <div class="absolute top-3 left-3 bg-[#0B0B0E]/85 backdrop-blur-md border border-emerald-500/30 px-2.5 py-1 rounded-lg flex items-center gap-1.5 shadow-md">
+              <span class="w-3 h-3 border-2 border-emerald-400 p-[1px] flex items-center justify-center rounded-sm">
+                <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
               </span>
-              <span class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">100% Veg</span>
+              <span class="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">100% Veg</span>
             </div>
 
-            <!-- Price Tag -->
-            <div class="absolute bottom-3 right-3 bg-stone-900/90 backdrop-blur-md text-white font-black px-3 py-1.5 rounded-xl shadow-md text-base">
+            <!-- Price Tag: Glowing Warm Tandoor Orange -->
+            <div class="absolute bottom-3 right-3 bg-[#FF6B00] text-white font-black px-3 py-1 rounded-xl shadow-lg shadow-[#FF6B00]/40 text-sm tracking-tight border border-[#FFB800]/50">
               ₹${item.price}/-
             </div>
 
-            <!-- Rating badge -->
-            <div class="absolute top-3 right-3 bg-yellow-400 text-stone-900 font-bold px-2 py-0.5 rounded-lg text-xs flex items-center gap-1 shadow-xs">
+            <!-- Rating badge: Subtle Gold -->
+            <div class="absolute top-3 right-3 bg-[#FFB800] text-[#0B0B0E] font-extrabold px-2 py-0.5 rounded-lg text-xs flex items-center gap-1 shadow-md">
               <span>★</span>
               <span>${item.rating}</span>
             </div>
@@ -256,15 +265,15 @@ function renderFoodMenu() {
 
           <!-- Dish Info -->
           <div class="p-5">
-            <div class="inline-block px-2.5 py-0.5 bg-red-100/70 text-red-700 rounded-md text-[11px] font-bold mb-2">
+            <div class="inline-block px-2.5 py-0.5 bg-[#FF6B00]/15 text-[#FF6B00] border border-[#FF6B00]/30 rounded-md text-[11px] font-bold mb-2">
               ${item.tag}
             </div>
             
-            <h3 class="font-bold text-stone-900 text-lg leading-snug group-hover:text-red-500 transition-colors">
+            <h3 class="font-bold text-[#F5F5F7] text-lg leading-snug group-hover:text-[#FF6B00] transition-colors">
               ${item.name}
             </h3>
 
-            <p class="text-stone-500 text-xs mt-2 line-clamp-2 leading-relaxed">
+            <p class="text-[#A1A1AA] text-xs mt-2 line-clamp-2 leading-relaxed">
               ${item.description}
             </p>
           </div>
@@ -272,23 +281,23 @@ function renderFoodMenu() {
 
         <!-- Card Action Footer -->
         <div class="p-5 pt-0">
-          <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-stone-400 flex items-center gap-1">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${item.prepTime}
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[#A1A1AA] flex items-center gap-1">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-[#FFB800]"></i> ${item.prepTime}
             </span>
 
             ${inCartQty > 0 ? `
-              <div class="flex items-center gap-2 bg-red-50 border border-red-200 px-2 py-1 rounded-xl">
-                <button onclick="decrementCartItem('${item.id}')" class="w-7 h-7 bg-white text-red-500 rounded-lg font-bold flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors shadow-xs">
+              <div class="flex items-center gap-2 bg-[#FF6B00]/15 border border-[#FF6B00]/40 px-2 py-1 rounded-xl">
+                <button onclick="decrementCartItem('${item.id}')" class="w-7 h-7 bg-[#1E1E26] text-[#FF6B00] rounded-lg font-bold flex items-center justify-center hover:bg-[#FF6B00] hover:text-white transition-colors shadow-xs border border-white/10">
                   -
                 </button>
-                <span class="font-bold text-red-600 text-sm w-4 text-center">${inCartQty}</span>
-                <button onclick="addToCart('${item.id}')" class="w-7 h-7 bg-red-500 text-white rounded-lg font-bold flex items-center justify-center hover:bg-red-600 transition-colors shadow-xs">
+                <span class="font-extrabold text-[#FF6B00] text-sm w-4 text-center">${inCartQty}</span>
+                <button onclick="addToCart('${item.id}')" class="w-7 h-7 bg-[#FF6B00] text-white rounded-lg font-bold flex items-center justify-center hover:bg-[#FF8800] transition-colors shadow-xs">
                   +
                 </button>
               </div>
             ` : `
-              <button onclick="addToCart('${item.id}')" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl font-bold text-xs shadow-xs hover:shadow-red-500/25 flex items-center gap-1.5 transition-all active:scale-95">
+              <button onclick="addToCart('${item.id}')" class="tandoor-glow-btn px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span>Add to Plate</span>
               </button>
@@ -303,18 +312,63 @@ function renderFoodMenu() {
   if (window.lucide) {
     lucide.createIcons();
   }
+
+  // Initialize Lightweight 3D Card Tilt for desktop
+  init3DCardTilt();
 }
 
-// Reset Search Helper
+// Lightweight 3D Card Tilt Effect (max 8-10 degrees with cursor glare sheen)
+function init3DCardTilt() {
+  const isDesktopHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!isDesktopHover) return; // Keep mobile performance 60fps, scale-down handled in CSS!
+
+  const cards = document.querySelectorAll('.food-card');
+  cards.forEach(card => {
+    const glare = card.querySelector('.card-glare');
+
+    card.addEventListener('mouseenter', () => {
+      card.style.transition = 'transform 0.1s ease-out, border-color 0.3s ease, box-shadow 0.3s ease';
+    });
+
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+
+      const rotateX = (-y * 14).toFixed(2); // max ~7-8 deg
+      const rotateY = (x * 14).toFixed(2);  // max ~7-8 deg
+
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.025, 1.025, 1.025)`;
+
+      if (glare) {
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        glare.style.opacity = '1';
+        glare.style.background = `radial-gradient(circle at ${px}px ${py}px, rgba(255, 255, 255, 0.22) 0%, transparent 65%)`;
+      }
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease';
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      if (glare) {
+        glare.style.opacity = '0';
+      }
+    });
+  });
+}
+
+// Reset Search & Mood Filter Helper
 function resetSearch() {
   if (foodSearchInput) foodSearchInput.value = '';
   searchQuery = '';
-  currentCategory = 'all';
+  currentMood = 'all';
   if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
   
-  filterBtns.forEach(b => {
-    b.classList.remove('active-filter');
-    if (b.dataset.category === 'all') b.classList.add('active-filter');
+  const moodPills = document.querySelectorAll('.mood-pill');
+  moodPills.forEach(pill => {
+    pill.classList.remove('active-mood');
+    if (pill.dataset.mood === 'all') pill.classList.add('active-mood');
   });
 
   renderFoodMenu();
@@ -325,23 +379,31 @@ function addToCart(itemId) {
   const item = menuItems.find(m => m.id === itemId);
   if (!item) return;
 
-  const existing = cart.find(c => c.id === itemId);
-  if (existing) {
-    existing.qty += 1;
+  const existingItem = cart.find(c => c.id === itemId);
+  if (existingItem) {
+    existingItem.qty += 1;
   } else {
     cart.push({ ...item, qty: 1 });
   }
 
   updateCartUI();
   renderFoodMenu();
+
+  // Subtle bounce animation on badge
+  if (cartCountBadge) {
+    cartCountBadge.classList.remove('animate-bounce');
+    void cartCountBadge.offsetWidth;
+    cartCountBadge.classList.add('animate-bounce');
+  }
 }
 
 function decrementCartItem(itemId) {
-  const existing = cart.find(c => c.id === itemId);
-  if (!existing) return;
+  const existingItem = cart.find(c => c.id === itemId);
+  if (!existingItem) return;
 
-  existing.qty -= 1;
-  if (existing.qty <= 0) {
+  if (existingItem.qty > 1) {
+    existingItem.qty -= 1;
+  } else {
     cart = cart.filter(c => c.id !== itemId);
   }
 
@@ -356,11 +418,11 @@ function removeFromCart(itemId) {
 }
 
 function updateCartUI() {
-  const totalItemsCount = cart.reduce((sum, item) => sum + item.qty, 0);
+  const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-  if (cartCountBadge) cartCountBadge.textContent = totalItemsCount;
-  if (cartHeaderSubtitle) cartHeaderSubtitle.textContent = `${totalItemsCount} item(s) in your plate`;
+  if (cartCountBadge) cartCountBadge.textContent = totalCount;
+  if (cartHeaderSubtitle) cartHeaderSubtitle.textContent = `${totalCount} item${totalCount === 1 ? '' : 's'} added`;
   if (cartSubtotal) cartSubtotal.textContent = `₹${totalAmount}`;
   if (cartGrandTotal) cartGrandTotal.textContent = `₹${totalAmount}`;
 
@@ -368,13 +430,13 @@ function updateCartUI() {
 
   if (cart.length === 0) {
     cartItemsContainer.innerHTML = `
-      <div class="h-full flex flex-col items-center justify-center text-center p-8 text-stone-400">
-        <div class="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center text-2xl mb-3">
+      <div class="h-full flex flex-col items-center justify-center text-center p-8 text-[#71717A]">
+        <div class="w-16 h-16 bg-[#181820] border border-white/10 rounded-full flex items-center justify-center text-2xl mb-3 shadow-inner">
           🍽️
         </div>
-        <p class="font-bold text-stone-700 text-sm">Your plate is currently empty</p>
-        <p class="text-xs text-stone-400 mt-1 max-w-xs">Explore our menu and add your favorite Chole Bhature or Kulhad Lassi.</p>
-        <button onclick="closeCart()" class="mt-4 px-4 py-2 bg-stone-100 text-stone-700 rounded-xl text-xs font-bold hover:bg-stone-200">
+        <p class="font-bold text-[#F5F5F7] text-sm">Your plate is currently empty</p>
+        <p class="text-xs text-[#A1A1AA] mt-1 max-w-xs">Explore our menu and add your favorite Chole Bhature or Kulhad Lassi.</p>
+        <button onclick="closeCart()" class="mt-4 px-4 py-2 bg-[#181820] text-[#FF6B00] border border-[#FF6B00]/30 rounded-xl text-xs font-bold hover:bg-[#FF6B00]/20 transition-all">
           Browse Menu
         </button>
       </div>
@@ -383,27 +445,27 @@ function updateCartUI() {
   }
 
   cartItemsContainer.innerHTML = cart.map(item => `
-    <div class="p-3.5 bg-stone-50 border border-stone-200/80 rounded-2xl flex items-center justify-between gap-3">
+    <div class="p-3.5 bg-[#181820] border border-white/10 rounded-2xl flex items-center justify-between gap-3 shadow-sm">
       <div class="flex items-center gap-3">
-        <img src="${item.image}" alt="${item.name}" class="w-14 h-14 object-cover rounded-xl shrink-0">
+        <img src="${item.image}" alt="${item.name}" class="w-14 h-14 object-cover rounded-xl shrink-0 border border-white/10">
         <div>
-          <h4 class="font-bold text-stone-900 text-xs sm:text-sm line-clamp-1">${item.name}</h4>
-          <span class="text-xs font-bold text-red-500">₹${item.price} each</span>
-          <div class="text-[11px] text-stone-400 mt-0.5">Total: ₹${item.price * item.qty}</div>
+          <h4 class="font-bold text-[#F5F5F7] text-xs sm:text-sm line-clamp-1">${item.name}</h4>
+          <span class="text-xs font-bold text-[#FF6B00]">₹${item.price} each</span>
+          <div class="text-[11px] text-[#A1A1AA] mt-0.5">Total: ₹${item.price * item.qty}</div>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="flex items-center gap-1.5 bg-white border border-stone-200 px-2 py-1 rounded-xl shadow-xs">
-          <button onclick="decrementCartItem('${item.id}')" class="w-5 h-5 font-bold text-stone-600 hover:text-red-500 flex items-center justify-center text-xs">
+        <div class="flex items-center gap-1.5 bg-[#22222C] border border-white/10 px-2 py-1 rounded-xl shadow-xs">
+          <button onclick="decrementCartItem('${item.id}')" class="w-5 h-5 font-bold text-[#A1A1AA] hover:text-[#FF6B00] flex items-center justify-center text-xs">
             -
           </button>
-          <span class="w-5 text-center font-bold text-xs text-stone-800">${item.qty}</span>
-          <button onclick="addToCart('${item.id}')" class="w-5 h-5 font-bold text-stone-600 hover:text-red-500 flex items-center justify-center text-xs">
+          <span class="w-5 text-center font-bold text-xs text-[#F5F5F7]">${item.qty}</span>
+          <button onclick="addToCart('${item.id}')" class="w-5 h-5 font-bold text-[#A1A1AA] hover:text-[#FF6B00] flex items-center justify-center text-xs">
             +
           </button>
         </div>
-        <button onclick="removeFromCart('${item.id}')" class="p-1.5 text-stone-400 hover:text-red-500 rounded-lg">
+        <button onclick="removeFromCart('${item.id}')" class="p-1.5 text-[#71717A] hover:text-red-400 rounded-lg">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
         </button>
       </div>
@@ -503,49 +565,34 @@ function openReservationModal() {
   }
 }
 
-// 3D scroll reveal + parallax
-document.addEventListener('DOMContentLoaded', () => {
+// 3D Scroll Reveal Animations
+function initScrollReveal() {
+  const reveals = document.querySelectorAll('.reveal-3d');
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  }, {
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px'
+  });
 
-  const observe = () => {
-    document.querySelectorAll('.reveal-3d').forEach(el => observer.observe(el));
-  };
-  observe();
-  // re-observe after menu render
-  setTimeout(observe, 500);
+  reveals.forEach(el => observer.observe(el));
+}
 
-  const hero = document.querySelector('.hero-3d');
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY || 0;
-    if (hero) {
-      const scale = 1 + Math.min(y, 400) / 4000;
-      const rot = Math.min(y, 400) / 40;
-      hero.style.transform = `scale(${scale}) rotateX(${rot}deg)`;
-    }
-    // cards grow slightly when in view center
-    document.querySelectorAll('.card-3d').forEach(card => {
-      const rect = card.getBoundingClientRect();
-      const center = window.innerHeight / 2;
-      const dist = Math.abs(rect.top + rect.height / 2 - center);
-      const factor = Math.max(0.92, 1 - dist / 1200);
-      card.style.setProperty('--scroll-scale', factor.toFixed(3));
-    });
-  }, { passive: true });
+document.addEventListener('DOMContentLoaded', () => {
+  initScrollReveal();
 });
 
-// --- Khirki Wala Fullscreen Welcome Intro Controller ---
+// Fullscreen Welcome Experience Handlers
 const introOverlay = document.getElementById('khirkiIntroOverlay');
 const introVideo = document.getElementById('khirkiIntroVideo');
-const introMuteBtn = document.getElementById('introMuteBtn');
-const introMuteText = document.getElementById('introMuteText');
 const skipIntroBtn = document.getElementById('skipIntroBtn');
 const enterDirectBtn = document.getElementById('enterDirectBtn');
+const introMuteBtn = document.getElementById('introMuteBtn');
+const introMuteText = document.getElementById('introMuteText');
 const introProgressBar = document.getElementById('introProgressBar');
 
 function closeIntroOverlay() {
