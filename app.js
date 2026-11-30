@@ -575,11 +575,16 @@ function initScrollReveal() {
       }
     });
   }, {
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
+    threshold: 0.05,
+    rootMargin: '0px 0px 50px 0px'
   });
 
   reveals.forEach(el => observer.observe(el));
+
+  // Safety fallback for fast rendering and direct anchor links
+  setTimeout(() => {
+    reveals.forEach(el => el.classList.add('visible'));
+  }, 400);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
