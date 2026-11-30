@@ -288,8 +288,124 @@ body {
   animation: scaleUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Fullscreen Welcome Intro Overlay */
+/* Fullscreen Welcome Intro Overlay & Controls */
 #khirkiIntroOverlay {
   backdrop-filter: blur(12px);
   will-change: opacity, transform;
+}
+
+.intro-controls-bar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 30;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .intro-controls-bar {
+    top: 14px;
+    left: 14px;
+    right: 14px;
+  }
+}
+
+.intro-brand-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 184, 0, 0.35);
+  color: #FFB800;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.intro-brand-pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #FF6B00;
+  box-shadow: 0 0 8px #FF6B00;
+}
+
+.intro-action-group {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.intro-mute-btn {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #F5F5F7;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.intro-mute-btn:hover {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: rgba(255, 107, 0, 0.5);
+  transform: scale(1.05);
+}
+
+.intro-mute-btn:active {
+  transform: scale(0.95);
+}
+
+.intro-skip-btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #FF6B00 0%, #E65A00 100%);
+  border: 1px solid rgba(255, 184, 0, 0.45);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(255, 107, 0, 0.4);
+  transition: all 0.2s ease;
+}
+
+.intro-skip-btn:hover {
+  background: linear-gradient(135deg, #FF7B1A 0%, #FF6B00 100%);
+  box-shadow: 0 6px 18px rgba(255, 107, 0, 0.6);
+  transform: scale(1.05);
+}
+
+.intro-skip-btn:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 639px) {
+  .desktop-only-text {
+    display: none !important;
+  }
 }

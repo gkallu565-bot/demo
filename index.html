@@ -65,10 +65,10 @@
   </style>
 
   <!-- Fullscreen Cinematic Welcome Intro Overlay (First Open Experience) -->
-  <div id="khirkiIntroOverlay" class="fixed inset-0 z-50 bg-[#0B0B0E]/95 backdrop-blur-xl flex flex-col items-center justify-center transition-all duration-700 ease-out select-none px-4">
+  <div id="khirkiIntroOverlay" class="fixed inset-0 z-50 bg-[#0B0B0E]/95 backdrop-blur-xl flex flex-col items-center justify-center transition-all duration-700 ease-out select-none px-2 sm:px-4">
     
     <!-- Video Card -->
-    <div class="relative w-full max-w-4xl aspect-video mx-auto rounded-3xl overflow-hidden shadow-2xl border-2 sm:border-4 border-[#FF6B00]/40 bg-black flex items-center justify-center">
+    <div class="relative w-full max-w-4xl aspect-video mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-[#FF6B00]/40 bg-black flex items-center justify-center">
       <video 
         id="khirkiIntroVideo" 
         class="w-full h-full object-cover" 
@@ -79,36 +79,44 @@
         preload="auto"
       ></video>
 
-      <!-- Top Header Bar inside Overlay -->
-      <div class="absolute top-3.5 inset-x-3.5 sm:inset-x-5 flex items-center justify-between z-20">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#FFB800]/40 text-[#FFB800] text-[11px] sm:text-xs font-bold">
-          <span class="w-2 h-2 rounded-full bg-[#FF6B00] animate-ping"></span>
-          <span>KHIRKI WALA • Welcome Experience</span>
+      <!-- Top Header Bar inside Overlay (Ultra Compact & Non-Intrusive) -->
+      <div class="intro-controls-bar">
+        
+        <!-- Left Top: Khirki Wala Brand Tag (Small, Compact, Never Wraps) -->
+        <div class="intro-brand-pill">
+          <span class="dot"></span>
+          <span>KHIRKI WALA</span>
+          <span class="desktop-only-text text-[#A1A1AA] font-normal">• Intro</span>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button id="introMuteBtn" class="px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md text-[11px] sm:text-xs font-bold flex items-center gap-1.5 border border-white/20 transition-all hover:scale-105 active:scale-95">
-            <i data-lucide="volume-x" class="w-3.5 h-3.5"></i>
-            <span id="introMuteText">Unmute</span>
+        <!-- Right Top: Compact Unmute & Skip Buttons (Small, Non-Intrusive) -->
+        <div class="intro-action-group">
+          <!-- Unmute Button (Icon on mobile, text on desktop) -->
+          <button id="introMuteBtn" title="Toggle Sound" aria-label="Toggle Sound" class="intro-mute-btn">
+            <i data-lucide="volume-x" class="w-3.5 h-3.5 text-[#FFB800]"></i>
+            <span id="introMuteText" class="desktop-only-text">Unmute</span>
           </button>
-          <button id="skipIntroBtn" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#E65A00] hover:from-[#FF8800] hover:to-[#FF6B00] text-white shadow-lg text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 border border-[#FFB800]/30">
-            <span>Skip to Website</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+
+          <!-- Skip to Website Button (Compact Single-Word Pill) -->
+          <button id="skipIntroBtn" class="intro-skip-btn">
+            <span>Skip</span>
+            <i data-lucide="arrow-right" class="w-3 h-3"></i>
           </button>
         </div>
+
       </div>
 
       <!-- Bottom Progress Bar -->
-      <div class="absolute bottom-0 inset-x-0 h-1 bg-white/20 z-20">
+      <div class="absolute bottom-0 inset-x-0 h-1 bg-white/15 z-20">
         <div id="introProgressBar" class="h-full bg-gradient-to-r from-[#FFB800] via-[#FF6B00] to-[#FF4500] w-0 transition-all duration-100"></div>
       </div>
     </div>
 
     <!-- Enter Directly Option -->
-    <div class="mt-4 flex items-center justify-center gap-3 text-xs text-[#A1A1AA]">
-      <span>✨ Authentic Flavors That Touch Your Soul</span>
+    <div class="mt-3 sm:mt-4 flex items-center justify-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-[#A1A1AA]">
+      <span class="truncate max-w-[200px] sm:max-w-none">✨ Authentic Flavors That Touch Your Soul</span>
       <span>•</span>
-      <button id="enterDirectBtn" class="text-[#FFB800] hover:text-white font-bold transition-colors">Enter Website Direct</button>
+      <button id="enterDirectBtn" class="text-[#FFB800] hover:text-white font-bold transition-colors whitespace-nowrap">Enter Website Direct</button>
     </div>
   </div>
 
